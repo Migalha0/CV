@@ -7,10 +7,10 @@ export type ButtonVariant = "primary" | "secondary";
 export const CONTROL_BASE = `
   inline-flex items-center justify-center gap-1.5
   border-2
-  text-[13px] font-bold uppercase tracking-[0.02em]
+  text-[14px] font-bold uppercase tracking-[0.02em]
   shadow-hard-sm
   hover:cursor-pointer
-  active:translate-x-[3px] active:translate-y-[3px] active:shadow-none
+  pressed:translate-x-[3px] pressed:translate-y-[3px] pressed:shadow-none
   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text
 `;
 

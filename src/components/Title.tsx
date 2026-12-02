@@ -11,7 +11,7 @@ export default function Title({ as: Tag = "div", id, children }: Props) {
   return (
     <Tag
       id={id}
-      className="text-[11px] font-bold uppercase tracking-[0.06em] text-left text-text border-b-2 border-border pb-1"
+      className="text-[12px] font-bold uppercase tracking-[0.06em] text-left text-text border-b-2 border-border pb-1"
     >
       {children}
     </Tag>

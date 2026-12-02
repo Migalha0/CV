@@ -12,7 +12,7 @@ export default function Level({ title, maxLevel, currentLevel }: Props) {
 
     return (
         <div className="flex items-center gap-3">
-            <span className="flex-1 min-w-0 text-[15px]">{title}</span>
+            <span className="flex-1 min-w-0 text-[16px]">{title}</span>
             <span
                 role="img"
                 aria-label={t.level(title, currentLevel, maxLevel)}
@@ -23,7 +23,7 @@ export default function Level({ title, maxLevel, currentLevel }: Props) {
                     style={{ width: `${(currentLevel / maxLevel) * 100}%` }}
                 />
             </span>
-            <span aria-hidden="true" className="w-7 shrink-0 text-right font-mono text-[13px] text-text-2">
+            <span aria-hidden="true" className="w-7 shrink-0 text-right font-mono text-[14px] text-text-2">
                 {currentLevel}/{maxLevel}
             </span>
         </div>

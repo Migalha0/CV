@@ -1,6 +1,7 @@
 // Inline SVG icons, so glyphs never fall back to a platform emoji font
 const PATHS = {
   external: <path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" />,
+  file: <path d="M3 2h6l4 4v8H3zM9 2v4h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="miter" />,
   download: <path d="M8 2v11M3 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" />,
   chevron: <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" />,
   chevronDown: <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" />,

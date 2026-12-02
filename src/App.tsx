@@ -1,13 +1,15 @@
 import DotField from "./components/DotField.tsx";
 import SectionAbout from "./components/SectionAbout.tsx";
 import SectionProject from "./components/SectionProject.tsx";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SectionExperience from "./components/SectionExperience.tsx";
-import SectionSidebar from "./components/SectionSidebar.tsx";
+import SectionSkills from "./components/SectionSkills.tsx";
+import Tabs from "./components/Tabs.tsx";
+import Hero from "./components/Hero.tsx";
+import { loadProjects } from "./scripts/projects.ts";
 import type { Theme } from "./types/Theme.ts";
 import Footer from "./components/Footer.tsx";
 import Header from "./components/Header.tsx";
-import RightRail from "./components/RightRail.tsx";
 import { useLanguage } from "./i18n/LanguageContext.ts";
 
 function App() {
@@ -41,28 +43,29 @@ function App() {
     }
   }, [theme]);
 
-  // Start closed on phones so the first screen is the name card, not the sidebar
-  const [openSideBar, setOpenSideBar] = useState(
-    () => !window.matchMedia("(max-width: 767px)").matches,
-  );
-
+  // Start loading the projects (and their preview images) right away, so the
+  // Projects tab is usually ready by the time a visitor opens it
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    loadProjects().catch(() => {
+      // The tab shows its own error and retries when opened
+    });
+  }, []);
 
-    const updateOverflow = () => {
-      document.body.style.overflow =
-        openSideBar && mediaQuery.matches ? "hidden" : "";
-    };
-
-    updateOverflow();
-
-    mediaQuery.addEventListener("change", updateOverflow);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateOverflow);
-      document.body.style.overflow = "";
-    };
-  }, [openSideBar]);
+  // Ids double as the URL hash (/#projects); stable across renders so the
+  // tabs' hashchange listener isn't re-added every time
+  const tabs = useMemo(
+    () => [
+      { id: "personal", label: t.tabs.personal, content: <SectionAbout /> },
+      {
+        id: "experience",
+        label: t.tabs.experience,
+        content: <SectionExperience />,
+      },
+      { id: "skills", label: t.tabs.skills, content: <SectionSkills /> },
+      { id: "projects", label: t.tabs.projects, content: <SectionProject /> },
+    ],
+    [t],
+  );
 
   return (
     <div
@@ -70,7 +73,7 @@ function App() {
     touch-pan-y touch-pinch-zoom md:touch-auto
     selection:bg-brand-yellow selection:text-ink"
     >
-      {/* First focusable element, so keyboard users can jump past the header and sidebar */}
+      {/* First focusable element, so keyboard users can jump past the header */}
       <a
         href="#content"
         className="
@@ -85,31 +88,26 @@ function App() {
 
       <Header theme={theme} setTheme={setTheme} />
 
-      <div className="flex flex-1">
-        <SectionSidebar open={openSideBar} setOpen={setOpenSideBar} />
-
-        <div className="flex-1 min-w-0">
-          <DotField>
-            <div className="flex flex-col p-4 pl-14 md:p-8">
-              <main
-                id="content"
-                tabIndex={-1}
-                className="flex gap-10 flex-1 scroll-mt-4 focus:outline-none"
-              >
-                <div className="flex flex-col flex-1 min-w-0">
-                  <SectionAbout />
-                  <SectionExperience />
-                  <SectionProject />
-                </div>
-
-                <RightRail />
-              </main>
-
-              <Footer />
-            </div>
-          </DotField>
-        </div>
+      {/* flex-1 down the chain so the dots fill the space above the footer,
+          which then sits at the bottom on short tabs */}
+      <div className="flex flex-col flex-1 min-w-0">
+        <DotField>
+          <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto p-4 md:p-8">
+            <main
+              id="content"
+              tabIndex={-1}
+              className="flex flex-col flex-1 min-w-0 scroll-mt-4 focus:outline-none"
+            >
+              <div className="flex flex-col gap-8">
+                <Hero />
+                <Tabs tabs={tabs} label={t.tabs.label} />
+              </div>
+            </main>
+          </div>
+        </DotField>
       </div>
+
+      <Footer />
     </div>
   );
 }

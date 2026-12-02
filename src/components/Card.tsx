@@ -4,6 +4,7 @@ import Chip from "./Chip";
 import LinkButton from "./LinkButton";
 import ShaderFrame from "./ShaderFrame";
 import { hasTag } from "../scripts/parse_tags";
+import { findPreview, peekPreview } from "../scripts/previewImages";
 import { useLanguage } from "../i18n/LanguageContext";
 
 interface Props {
@@ -23,45 +24,26 @@ interface Props {
   tags?: string[];
 }
 
-const OWNER = "Migalha0";
-// HEAD resolves to each repo's default branch, whether it's main or master
-const REF = "HEAD";
-const EXTENSIONS = [".jpg", ".png", ".jpeg", ".webp", ".gif"];
-
-// Finds the repo's preview image by trying each extension in turn; null
-// until one loads, and stays null when the repo has none
+// The repo's preview image: known at once when the project list preloaded
+// it (see scripts/projects.ts), otherwise looked up here. Null when the repo
+// has none
 function usePreviewImage(repo?: string) {
-  const [extensionIndex, setExtensionIndex] = useState(0);
-  const [found, setFound] = useState<string | null>(null);
-
-  const candidate = repo
-    ? `https://raw.githubusercontent.com/${OWNER}/${repo}/${REF}/preview${EXTENSIONS[extensionIndex]}`
-    : null;
+  const [image, setImage] = useState<string | null>(() =>
+    repo ? (peekPreview(repo) ?? null) : null,
+  );
 
   useEffect(() => {
-    if (!candidate) return;
-
+    if (!repo || peekPreview(repo) !== undefined) return;
     let cancelled = false;
-    const image = new Image();
-
-    image.onload = () => {
-      if (!cancelled) setFound(candidate);
-    };
-    image.onerror = () => {
-      if (!cancelled && extensionIndex < EXTENSIONS.length - 1) {
-        setExtensionIndex((index) => index + 1);
-      }
-    };
-    image.src = candidate;
-
+    findPreview(repo).then((url) => {
+      if (!cancelled) setImage(url);
+    });
     return () => {
       cancelled = true;
-      image.onload = null;
-      image.onerror = null;
     };
-  }, [candidate, extensionIndex]);
+  }, [repo]);
 
-  return found;
+  return image;
 }
 
 export default function Card({
@@ -84,7 +66,9 @@ export default function Card({
   const isAI = hasTag(tags, "AI");
   // A per-card offset, so the #AI glints across the page don't fire together
   const glareDelay =
-    ([...title_string].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 40) / 10;
+    ([...title_string].reduce((sum, char) => sum + char.charCodeAt(0), 0) %
+      40) /
+    10;
   const allChips = [...(language ? [language] : []), ...chips];
   const hasActions = Boolean(homepage || url);
 
@@ -110,18 +94,29 @@ export default function Card({
       <div className="flex flex-col gap-3 flex-1 p-4">
         <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="flex flex-col gap-0.5">
-            <h3 id={titleId} className="text-[17px] font-bold leading-snug">
+            <h3 id={titleId} className="text-[18px] font-bold leading-snug">
               {title_string}
             </h3>
-            {meta && <p className="text-[13px] font-semibold text-text-2">{meta}</p>}
+            {meta && (
+              <p className="text-[14px] font-semibold text-text-2">{meta}</p>
+            )}
           </div>
-          {aside && <p className="font-mono text-[13px] text-text-2 whitespace-nowrap">{aside}</p>}
+          {aside && (
+            <p className="font-mono text-[14px] text-text-2 whitespace-nowrap">
+              {aside}
+            </p>
+          )}
         </header>
 
-        {description && <div className="text-sm leading-relaxed">{description}</div>}
+        {description && (
+          <div className="text-sm leading-relaxed">{description}</div>
+        )}
 
         {(allChips.length > 0 || tags.length > 0) && (
-          <ul className="flex flex-wrap gap-1.5" aria-label={t.card.technologies}>
+          <ul
+            className="flex flex-wrap gap-1.5"
+            aria-label={t.card.technologies}
+          >
             {allChips.map((chip) => (
               <li key={chip}>
                 <Chip>{chip}</Chip>
@@ -151,7 +146,8 @@ export default function Card({
             )}
             {url && (
               <LinkButton href={url} label={t.card.onGithub(title_string)}>
-                <Icon name="github" /> {t.contact.github} <Icon name="external" />
+                <Icon name="github" /> {t.contact.github}{" "}
+                <Icon name="external" />
               </LinkButton>
             )}
           </div>

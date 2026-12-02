@@ -3,31 +3,14 @@ import { useEffect, useState } from "react";
 
 import Grid from "./Grid";
 import Card from "./Card";
+import BlockCursor from "./BlockCursor";
 
-import {
-  excluded_repos,
-  featured_repos,
-  personal_info,
-} from "../data/manual_data";
-import { getRepos } from "../scripts/github_scraper";
+import { personal_info } from "../data/manual_data";
+import { loadProjects, peekProjects } from "../scripts/projects";
 import { extractTags } from "../scripts/parse_tags";
 import { useLanguage } from "../i18n/LanguageContext";
 
 import type { Repository } from "../types/Repository";
-
-// Featured repos first (in their listed order), then everything else by last push
-function sortRepos(repos: Repository[]): Repository[] {
-  const rank = (repo: Repository) => {
-    const index = featured_repos.indexOf(repo.name);
-    return index === -1 ? featured_repos.length : index;
-  };
-
-  return repos
-    .filter((repo) => !repo.fork && !excluded_repos.includes(repo.name))
-    .sort(
-      (a, b) => rank(a) - rank(b) || b.pushed_at.localeCompare(a.pushed_at),
-    );
-}
 
 // "UK_Crime_Map" -> "UK Crime Map"
 function displayName(name: string) {
@@ -52,45 +35,43 @@ function SkeletonCard() {
 }
 
 export default function SectionProject() {
-  const [repos, setRepos] = useState<Repository[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Usually already loaded in the background by the time the tab opens
+  const [repos, setRepos] = useState<Repository[] | null>(peekProjects);
   const [error, setError] = useState(false);
+  // Fade the cards in only when they replace the loading state
+  const [arrived, setArrived] = useState(false);
   const { t } = useLanguage();
+  const loading = repos === null && !error;
 
   useEffect(() => {
+    if (repos) return;
     let cancelled = false;
 
-    async function fetchRepos() {
-      try {
-        const data = await getRepos();
-
-        if (!cancelled) {
-          setRepos(sortRepos(data));
-        }
-      } catch {
-        if (!cancelled) {
-          setError(true);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchRepos();
+    loadProjects()
+      .then((data) => {
+        if (cancelled) return;
+        setRepos(data);
+        setArrived(true);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [repos]);
 
   if (loading) {
     return (
-      <Grid id="projects" title={t.sections.projects} busy>
-        <span role="status" className="sr-only">
+      <Grid id="projects-section" title={t.sections.projects} busy>
+        <p
+          role="status"
+          className="col-span-full font-mono text-[14px] font-semibold text-left"
+        >
           {t.projects.loading}
-        </span>
+          <BlockCursor />
+        </p>
         <SkeletonCard />
         <SkeletonCard />
         <SkeletonCard />
@@ -100,7 +81,7 @@ export default function SectionProject() {
 
   if (error) {
     return (
-      <Grid id="projects" title={t.sections.projects}>
+      <Grid id="projects-section" title={t.sections.projects}>
         <div className="col-span-full flex flex-col gap-2 items-start text-left border-2 border-border p-4 bg-surface shadow-hard">
           <span className="font-bold">{t.projects.error}</span>
           <a
@@ -117,8 +98,14 @@ export default function SectionProject() {
     );
   }
 
+  if (!repos) return null;
+
   return (
-    <Grid id="projects" title={t.sections.projects}>
+    <Grid
+      id="projects-section"
+      title={t.sections.projects}
+      contentClassName={arrived ? "fade-in" : ""}
+    >
       {repos.map((repo) => {
         const { text, tags } = extractTags(repo.description ?? "");
 

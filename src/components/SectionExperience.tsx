@@ -19,7 +19,7 @@ export default function SectionExperience() {
   const { lang, t } = useLanguage();
 
   return (
-    <Grid id="experience" title={t.sections.experience} layout="list">
+    <Grid id="experience-section" title={t.sections.experience} layout="list">
       {professional_experience.map((job) => (
         <Card
           key={`${job.company}-${job.time}`}

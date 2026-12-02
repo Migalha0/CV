@@ -6,6 +6,8 @@ interface Props {
   href: string;
   variant?: ButtonVariant;
   download?: boolean;
+  // Opens in a new tab even for same-site links (like the CV PDF)
+  newTab?: boolean;
   title?: string;
   label?: string;
   className?: string;
@@ -16,12 +18,13 @@ export default function LinkButton({
   href,
   variant = "primary",
   download = false,
+  newTab = false,
   title,
   label,
   className = "",
   children,
 }: Props) {
-  const external = href.startsWith("http");
+  const external = newTab || href.startsWith("http");
   const { t } = useLanguage();
 
   return (

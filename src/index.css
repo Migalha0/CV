@@ -3,8 +3,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Pressed only while the pointer is still over the control, so dragging off
+   before releasing lets a button spring back instead of staying pushed in */
+@custom-variant pressed (&:active:hover);
+
 @theme {
   --font-poppins: "Poppins", sans-serif;
+
+  /* Tailwind's small sizes, one pixel larger for readability */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
 }
 
 /* Tokens follow the UK Crime Map design (uk-crime.gmagellan.dev), so the
@@ -40,8 +49,10 @@
   --theme-surface: #1c1d22;
   --theme-text: #ececee;
   --theme-text-2: #b4b6bd;
-  --theme-border: #ececee;
-  --theme-shadow: #ececee;
+  /* Muted borders and no offset shadow: a light shadow next to the ink
+     borders of yellow elements read as a glow, not depth */
+  --theme-border: #4a4d55;
+  --theme-shadow: transparent;
   --theme-line: #34363d;
   --theme-track: #2a2c32;
   --theme-pattern: rgb(255 255 255 / 0.15);
@@ -106,6 +117,28 @@
     animation: glare 4.5s ease-in-out infinite;
     animation-delay: var(--glare-delay, 0s);
   }
+}
+
+/* Terminal caret: hard on/off blink, no fade */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
+/* Content that replaces a loading state eases in instead of popping */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility fade-in {
+  animation: fade-in 220ms ease-out;
 }
 
 /* Global styles */

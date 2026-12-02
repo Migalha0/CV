@@ -304,7 +304,7 @@ export default function DotField({ children }: Props) {
   }, []);
 
   return (
-    <div ref={fieldRef} className="relative [image-rendering:pixelated]">
+    <div ref={fieldRef} className="relative flex flex-col flex-1 [image-rendering:pixelated]">
       {/* Clips the canvas to the field; the canvas sticks to the viewport
           while the field scrolls past */}
       <div
@@ -316,7 +316,7 @@ export default function DotField({ children }: Props) {
           className="sticky top-0 block w-full h-screen [image-rendering:auto]"
         />
       </div>
-      <div className="relative flex flex-col gap-4 [image-rendering:auto]">
+      <div className="relative flex flex-col flex-1 gap-4 [image-rendering:auto]">
         {children}
       </div>
     </div>
