@@ -10,10 +10,19 @@ interface Props {
 }
 
 // One chip style for every list of skills, stacks and tags
-export default function Chip({ children, prefix, highlight = false, glareDelay = 0 }: Props) {
+export default function Chip({
+  children,
+  prefix,
+  highlight = false,
+  glareDelay = 0,
+}: Props) {
   return (
     <span
-      style={highlight ? ({ "--glare-delay": `${glareDelay}s` } as CSSProperties) : undefined}
+      style={
+        highlight
+          ? ({ "--glare-delay": `${glareDelay}s` } as CSSProperties)
+          : undefined
+      }
       className={`
         inline-flex items-center
         w-fit max-w-full

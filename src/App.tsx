@@ -1,13 +1,13 @@
 import DotField from "./components/DotField.tsx";
 import SectionAbout from "./components/SectionAbout.tsx";
 import SectionProject from "./components/SectionProject.tsx";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import SectionExperience from "./components/SectionExperience.tsx";
 import SectionSkills from "./components/SectionSkills.tsx";
 import Tabs from "./components/Tabs.tsx";
 import Hero from "./components/Hero.tsx";
 import { loadProjects } from "./scripts/projects.ts";
-import type { Theme } from "./types/Theme.ts";
+import { fetchCountry } from "./scripts/visitorCountry.ts";
 import Footer from "./components/Footer.tsx";
 import Header from "./components/Header.tsx";
 import { useLanguage } from "./i18n/LanguageContext.ts";
@@ -15,40 +15,14 @@ import { useLanguage } from "./i18n/LanguageContext.ts";
 function App() {
   const { t } = useLanguage();
 
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Storage can be blocked (strict privacy modes), which throws on access
-    let savedTheme = null;
-    try {
-      savedTheme = localStorage.getItem("theme");
-    } catch {
-      // Falls back to the system preference
-    }
-
-    if (savedTheme === "light" || savedTheme === "dark") {
-      return savedTheme;
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {
-      // The choice just won't persist across visits
-    }
-  }, [theme]);
-
   // Start loading the projects (and their preview images) right away, so the
-  // Projects tab is usually ready by the time a visitor opens it
+  // Projects tab is usually ready by the time a visitor opens it. Same for the
+  // visitor's country, which decides whether the Relocation box shows
   useEffect(() => {
     loadProjects().catch(() => {
       // The tab shows its own error and retries when opened
     });
+    fetchCountry();
   }, []);
 
   // Ids double as the URL hash (/#projects); stable across renders so the
@@ -86,7 +60,7 @@ function App() {
         {t.skipToContent}
       </a>
 
-      <Header theme={theme} setTheme={setTheme} />
+      <Header />
 
       {/* flex-1 down the chain so the dots fill the space above the footer,
           which then sits at the bottom on short tabs */}

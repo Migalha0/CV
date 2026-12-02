@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { WaveStack } from "../scripts/waveTransition";
+import { prefersReducedMotion } from "../scripts/env";
 import { PanelReadyContext } from "../hooks/panelReady";
 
 export interface Tab {
@@ -33,10 +34,10 @@ function tabFromHash(tabs: Tab[]) {
 // WAI-ARIA tabs with automatic activation: arrows, Home and End move between
 // tabs and show them at once. The active tab lives in the URL hash so it
 // survives reloads and can be linked to.
-// Switching sweeps a dithered wave across the panel (see WaveStack): the new
-// tab shows on its left, the old one on its right, the height eases between
-// the two, and the page drifts up to the tab strip. Picking again mid-wave
-// sends another wave right behind the first
+// Switching sweeps a dithered wave across the panel (see WaveStack), in from
+// the side the picked tab is on: the new tab shows behind the wave, the old
+// one ahead of it, the height eases between the two, and the page drifts up
+// to the tab strip. Picking again mid-wave sends another wave on top
 export default function Tabs({ tabs, label }: Props) {
   const [selected, setSelected] = useState(() => tabFromHash(tabs));
   // Panels on screen, newest first: one at rest, more while waves run
@@ -70,7 +71,7 @@ export default function Tabs({ tabs, label }: Props) {
   };
 
   const showPanel = (id: string) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       // No wave: swap at once, and jump (not drift) up to the strip if below it
       const target = scrollTarget();
       if (target !== null && target < window.scrollY) {
@@ -109,7 +110,16 @@ export default function Tabs({ tabs, label }: Props) {
         setPanels((current) => current.filter((p) => p !== id));
       },
     });
-    wavesRef.current.add(incoming, base, scrollTarget(incoming.offsetHeight));
+    // Come in from the side of the tab picked: from the right for a tab
+    // right of the current one (the previous newest panel), else the left
+    const index = (id: string) => tabs.findIndex((tab) => tab.id === id);
+    const from = index(newest) > index(panels[1]) ? "right" : "left";
+    wavesRef.current.add(
+      incoming,
+      base,
+      scrollTarget(incoming.offsetHeight),
+      from,
+    );
     // Only a new newest panel starts a wave; retiring old ones doesn't
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newest]);

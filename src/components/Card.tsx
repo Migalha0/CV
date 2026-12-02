@@ -2,7 +2,7 @@ import Icon from "./Icon";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import Chip from "./Chip";
 import LinkButton from "./LinkButton";
-import ShaderFrame from "./ShaderFrame";
+import AIFrame from "./AIFrame";
 import { hasTag } from "../scripts/parse_tags";
 import { findPreview, peekPreview } from "../scripts/previewImages";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -62,7 +62,7 @@ export default function Card({
   const titleId = useId();
   const image = usePreviewImage(repo);
 
-  // #AI cards show the shader through a transparent border and as their shadow
+  // #AI cards swap their shadow for a yellow, glinting one (AIFrame)
   const isAI = hasTag(tags, "AI");
   // A per-card offset, so the #AI glints across the page don't fire together
   const glareDelay =
@@ -79,7 +79,7 @@ export default function Card({
         flex flex-col h-full
         bg-surface text-text text-left
         border-2
-        ${isAI ? "border-transparent bg-clip-padding" : "border-border shadow-hard"}
+        border-border ${isAI ? "" : "shadow-hard"}
       `}
     >
       {image && (
@@ -156,5 +156,5 @@ export default function Card({
     </article>
   );
 
-  return isAI ? <ShaderFrame>{card}</ShaderFrame> : card;
+  return isAI ? <AIFrame glareDelay={glareDelay}>{card}</AIFrame> : card;
 }

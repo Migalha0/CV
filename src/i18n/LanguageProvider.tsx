@@ -12,6 +12,7 @@ import {
   snapshotText,
   type TextSnapshot,
 } from "../scripts/textDecode";
+import { writeStored } from "../scripts/env";
 import { LanguageContext } from "./LanguageContext";
 import { detectLang, LOCALES, STORAGE_KEY, type Lang } from "./language";
 import { translations } from "./translations";
@@ -31,11 +32,7 @@ export default function LanguageProvider({
     const root = document.getElementById("root");
     if (root) beforeRef.current = snapshotText(root);
     setLangState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // The choice just won't persist across visits
-    }
+    writeStored(STORAGE_KEY, next);
   }, []);
 
   const t = translations[lang];

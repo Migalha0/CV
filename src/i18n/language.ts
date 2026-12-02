@@ -1,3 +1,5 @@
+import { readStored } from "../scripts/env";
+
 export type Lang = "en" | "pt";
 
 // Text that differs per language; plain strings (tech names, etc.) stay as-is
@@ -25,12 +27,8 @@ function isLang(value: unknown): value is Lang {
 // support, in their order of preference (["de", "pt-BR"] -> Portuguese).
 // Unsupported-only lists fall back to English.
 export function detectLang(): Lang {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (isLang(saved)) return saved;
-  } catch {
-    // Storage blocked, fall back to the browser languages
-  }
+  const saved = readStored(STORAGE_KEY);
+  if (isLang(saved)) return saved;
 
   const preferred = navigator.languages?.length
     ? navigator.languages

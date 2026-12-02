@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "./env";
+
 const VERTEX = `
 attribute vec2 position;
 void main() {
@@ -64,9 +66,7 @@ export function animateCanvas(
   target: Element,
   draw: (seconds: number, resized: boolean) => void,
 ) {
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  const reducedMotion = prefersReducedMotion();
 
   const start = performance.now();
   const seconds = () => (performance.now() - start) / 1000;

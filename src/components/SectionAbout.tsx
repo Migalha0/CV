@@ -4,8 +4,10 @@ import CopyButton from "./CopyButton";
 import { useLanguage } from "../i18n/LanguageContext";
 import { personal_info } from "../data/manual_data";
 import Highlight from "./Highlight";
+import { useInBrazil } from "../scripts/visitorCountry";
 import Icon from "./Icon";
 import LinkButton from "./LinkButton";
+import { TALL } from "../scripts/button_classes";
 
 // "a ==b== c" -> ["a ", <Highlight>b</Highlight>, " c"]; odd split parts are the marked ones
 function withHighlights(text: string) {
@@ -21,15 +23,19 @@ function Stat({
   label,
   children,
   action,
+  className = "",
 }: {
   label: string;
   children: ReactNode;
   action?: ReactNode;
+  className?: string;
 }) {
   return (
     // content-start keeps the label at the top when a neighbour's longer value
     // makes the row taller; items-end still lines the action up with the value
-    <div className="flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 p-2.5 bg-surface border-2 border-border shadow-hard text-left">
+    <div
+      className={`flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 p-2.5 bg-surface border-2 border-border shadow-hard text-left ${className}`}
+    >
       <div className="flex flex-col gap-0.5 min-w-0">
         <span className="text-[12px] font-semibold text-text-2">{label}</span>
         <span className="text-[16px] font-bold [overflow-wrap:anywhere]">
@@ -42,6 +48,7 @@ function Stat({
 }
 
 export default function SectionAbout() {
+  const inBrazil = useInBrazil();
   const { t } = useLanguage();
   const link =
     "underline decoration-2 underline-offset-2 hover:bg-brand-yellow hover:text-ink";
@@ -103,17 +110,14 @@ export default function SectionAbout() {
             {t.cta.text}
           </p>
           <div className="flex flex-wrap gap-3">
-            <LinkButton
-              href={`mailto:${personal_info.email}`}
-              className="h-8.5"
-            >
+            <LinkButton href={`mailto:${personal_info.email}`} className={TALL}>
               <Icon name="mail" /> {t.cta.email}
             </LinkButton>
             <LinkButton
               href={personal_info.cv}
               newTab
               label={t.contact.viewCv}
-              className="h-8.5"
+              className={TALL}
             >
               <Icon name="file" /> {t.contact.viewCv} <Icon name="external" />
             </LinkButton>
@@ -139,8 +143,17 @@ export default function SectionAbout() {
               {personal_info.phone}
             </a>
           </Stat>
-          <Stat label={t.stats.availability}>{t.stats.workModes}</Stat>
-          <Stat label={t.stats.relocation}>{t.stats.relocationValue}</Stat>
+          {/* Visitors in Brazil don't see the move abroad; Availability
+              then fills the row so the grid has no gap */}
+          <Stat
+            label={t.stats.availability}
+            className={inBrazil ? "sm:col-span-2" : ""}
+          >
+            {t.stats.workModes}
+          </Stat>
+          {!inBrazil && (
+            <Stat label={t.stats.relocation}>{t.stats.relocationValue}</Stat>
+          )}
         </div>
       </Grid>
     </>

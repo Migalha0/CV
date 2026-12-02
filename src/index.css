@@ -76,7 +76,7 @@
   --color-grid-pattern: var(--theme-grid-pattern);
 
   /* The only two shadow sizes: panels and controls.
-     ShaderFrame's SHADOW constant must match --shadow-hard */
+     AIFrame's SHADOW constant must match --shadow-hard */
   --shadow-hard: 6px 6px 0 0 var(--theme-shadow);
   --shadow-hard-sm: 3px 3px 0 0 var(--theme-shadow);
 }
@@ -112,6 +112,31 @@
       transparent 42% 50%,
       rgb(255 255 255 / 0.95) 50% 55%,
       transparent 55%
+    );
+    translate: -100% 0;
+    animation: glare 4.5s ease-in-out infinite;
+    animation-delay: var(--glare-delay, 0s);
+  }
+}
+
+/* The same glint for a big box (the #AI cards' yellow shadow): bars of fixed
+   width, so they stay thin however wide the box is */
+@utility glare-frame {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent calc(50% - 26px),
+      rgb(255 255 255 / 0.95) calc(50% - 26px) calc(50% - 12px),
+      transparent calc(50% - 12px) calc(50% - 4px),
+      rgb(255 255 255 / 0.95) calc(50% - 4px) calc(50% + 4px),
+      transparent calc(50% + 4px)
     );
     translate: -100% 0;
     animation: glare 4.5s ease-in-out infinite;

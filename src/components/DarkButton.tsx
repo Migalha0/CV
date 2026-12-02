@@ -1,24 +1,16 @@
-import { type Dispatch, type SetStateAction } from "react";
-import type { Theme } from "../types/Theme";
+import useTheme from "../hooks/useTheme";
 import { useLanguage } from "../i18n/LanguageContext";
 import { buttonClasses } from "../scripts/button_classes";
 import Icon from "./Icon";
 
-interface Props {
-  theme: Theme;
-  setTheme: Dispatch<SetStateAction<Theme>>;
-}
-
-export default function DarkButton({ theme, setTheme }: Props) {
-  const dark = theme === "dark";
+export default function DarkButton() {
+  const { dark, toggle } = useTheme();
   const { t } = useLanguage();
 
   return (
     <button
       type="button"
-      onClick={() => {
-        setTheme((current) => (current === "light" ? "dark" : "light"));
-      }}
+      onClick={toggle}
       aria-pressed={dark}
       // Fixed name + pressed state; a label that flips too would contradict it
       aria-label={t.theme.label}

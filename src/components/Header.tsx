@@ -1,5 +1,3 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { Theme } from "../types/Theme";
 import { personal_info } from "../data/manual_data";
 import { useLanguage } from "../i18n/LanguageContext";
 import { tr } from "../i18n/language";
@@ -7,19 +5,12 @@ import DarkButton from "./DarkButton";
 import Icon from "./Icon";
 import LanguageButton from "./LanguageButton";
 import LinkButton from "./LinkButton";
+import { TALL } from "../scripts/button_classes";
 import Logo from "./Logo";
-
-interface Props {
-  theme: Theme;
-  setTheme: Dispatch<SetStateAction<Theme>>;
-}
-
-// Every control in the bar shares the flag toggle's height
-const HEIGHT = "h-8.5 min-w-8.5";
 
 // App bar: name chip and headline on the left, the main links and site
 // settings on the right. Button labels drop to icons on phones
-export default function Header({ theme, setTheme }: Props) {
+export default function Header() {
   const { lang, t } = useLanguage();
 
   return (
@@ -43,7 +34,7 @@ export default function Header({ theme, setTheme }: Props) {
             href={personal_info.cv}
             newTab
             label={t.contact.viewCv}
-            className={HEIGHT}
+            className={TALL}
           >
             <Icon name="file" />
             <span className="hidden sm:inline-flex items-center gap-1.5">
@@ -53,7 +44,7 @@ export default function Header({ theme, setTheme }: Props) {
           <LinkButton
             href={tr(personal_info.linkedin, lang)}
             label={t.contact.linkedin}
-            className={HEIGHT}
+            className={TALL}
           >
             <Icon name="linkedin" />
             <span className="hidden sm:inline-flex items-center gap-1.5">
@@ -63,7 +54,7 @@ export default function Header({ theme, setTheme }: Props) {
           <LinkButton
             href={personal_info.github}
             label={t.contact.github}
-            className={HEIGHT}
+            className={TALL}
           >
             <Icon name="github" />
             <span className="hidden sm:inline-flex items-center gap-1.5">
@@ -71,7 +62,7 @@ export default function Header({ theme, setTheme }: Props) {
             </span>
           </LinkButton>
           <LanguageButton />
-          <DarkButton theme={theme} setTheme={setTheme} />
+          <DarkButton />
         </div>
       </div>
     </header>

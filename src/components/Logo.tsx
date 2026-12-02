@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { randomGlyph } from "../scripts/glyphs";
+import { randomGlyph } from "../scripts/decode";
+import { prefersReducedMotion } from "../scripts/env";
 
 // How long a glyph rests, and the flicker that decodes the next one
 const HOLD_MS = 4000;
@@ -12,7 +13,7 @@ function useScrambleGlyph() {
   const [glyph, setGlyph] = useState(() => randomGlyph());
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
     let timer = 0;
     const flicker = (step: number) => {

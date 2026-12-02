@@ -6,10 +6,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { buttonClasses } from "../scripts/button_classes";
+import { buttonClasses, TALL } from "../scripts/button_classes";
 import Icon from "./Icon";
 
-export interface DropdownOption<T extends string> {
+interface DropdownOption<T extends string> {
   value: T;
   label: ReactNode;
   // Sets lang on the option, so screen readers switch voice for its name
@@ -126,7 +126,7 @@ export default function Dropdown<T extends string>({
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`${buttonClasses("secondary")} h-8.5`}
+        className={`${buttonClasses("secondary")} ${TALL}`}
       >
         {renderValue ? renderValue(value) : options[selectedIndex]?.label}
         <Icon

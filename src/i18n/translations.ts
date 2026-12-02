@@ -19,10 +19,8 @@ const en = {
   },
   opensInNewTab: " (opens in a new tab)",
   contact: {
-    email: "EMAIL",
     github: "GITHUB",
     linkedin: "LINKEDIN",
-    call: "CALL",
     callLabel: (phone: string) => `Call ${phone}`,
     viewCv: "VIEW CV",
   },
@@ -161,10 +159,8 @@ const pt: Dictionary = {
   },
   opensInNewTab: " (abre em uma nova aba)",
   contact: {
-    email: "E-MAIL",
     github: "GITHUB",
     linkedin: "LINKEDIN",
-    call: "LIGAR",
     callLabel: (phone: string) => `Ligar para ${phone}`,
     viewCv: "VER CV",
   },

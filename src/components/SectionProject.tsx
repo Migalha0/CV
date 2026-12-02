@@ -5,9 +5,9 @@ import Grid from "./Grid";
 import Card from "./Card";
 import BlockCursor from "./BlockCursor";
 
-import { personal_info } from "../data/manual_data";
+import { personal_info, project_tags } from "../data/manual_data";
 import { loadProjects, peekProjects } from "../scripts/projects";
-import { extractTags } from "../scripts/parse_tags";
+import { extractTags, mergeTags } from "../scripts/parse_tags";
 import { useLanguage } from "../i18n/LanguageContext";
 
 import type { Repository } from "../types/Repository";
@@ -107,7 +107,8 @@ export default function SectionProject() {
       contentClassName={arrived ? "fade-in" : ""}
     >
       {repos.map((repo) => {
-        const { text, tags } = extractTags(repo.description ?? "");
+        const { text, tags: described } = extractTags(repo.description ?? "");
+        const tags = mergeTags(project_tags[repo.name] ?? [], described);
 
         return (
           <Card

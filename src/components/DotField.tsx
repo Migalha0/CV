@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { prefersReducedMotion } from "../scripts/env";
 
 interface Props {
   children: ReactNode;
@@ -34,7 +35,7 @@ export default function DotField({ children }: Props) {
     const ctx = canvas?.getContext("2d");
     if (!field || !canvas || !ctx) return;
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = prefersReducedMotion();
 
     // Everything below is in device px. The spacing is rounded to whole device
     // px so the background tiles and the canvas share one pixel grid
@@ -304,7 +305,10 @@ export default function DotField({ children }: Props) {
   }, []);
 
   return (
-    <div ref={fieldRef} className="relative flex flex-col flex-1 [image-rendering:pixelated]">
+    <div
+      ref={fieldRef}
+      className="relative flex flex-col flex-1 [image-rendering:pixelated]"
+    >
       {/* Clips the canvas to the field; the canvas sticks to the viewport
           while the field scrolls past */}
       <div

@@ -82,7 +82,76 @@ const professional_experience: {
 const excluded_repos = ["Migalha0", "CV"];
 
 // Repos listed here are shown first, in this order; the rest follow by last push
-const featured_repos: string[] = ["UK_Crime_Map", "Boid-Evolution", "Mars_Orrery"];
+const featured_repos: string[] = [
+  "UK_Crime_Map",
+  "Boid-Evolution",
+  "Mars_Orrery",
+];
+
+// Every tag a project card can show (as "#tag"). project_tags only accepts
+// these, so a typo fails the build instead of showing up on the page.
+// #AI also gives the card its yellow, glinting frame
+const project_tag_list = [
+  // AI and data
+  "AI",
+  "machine-learning",
+  "computer-vision",
+  "classification",
+  "LLM",
+  "RAG",
+  "NLP",
+  "data-science",
+  "data-viz",
+  "open-data",
+  // Maps
+  "maps",
+  "geospatial",
+  // Graphics and simulation
+  "simulation",
+  "evolution",
+  "physics",
+  "space",
+  "webgl",
+  "threejs",
+  "shaders",
+  "3D",
+  "generative",
+  "creative-coding",
+  "game",
+  // Web
+  "web-app",
+  "react",
+  "accessibility",
+  "performance",
+  // Tools
+  "scraping",
+  "automation",
+  "career",
+] as const;
+
+type ProjectTag = (typeof project_tag_list)[number];
+
+// Tags per GitHub repo, shown before any #tags still in its description
+const project_tags: Record<string, ProjectTag[]> = {
+  UK_Crime_Map: ["data-viz", "maps", "geospatial", "open-data", "web-app"],
+  "Boid-Evolution": [
+    "AI",
+    "simulation",
+    "evolution",
+    "webgl",
+    "shaders",
+    "creative-coding",
+  ],
+  Mars_Orrery: ["threejs", "3D", "space", "physics", "open-data", "web-app"],
+  Bookstore_RAG_LLM: ["AI", "LLM", "RAG", "NLP"],
+  Jobcrawler: ["scraping", "automation", "NLP", "career"],
+  Parking_Lot_Classifier: [
+    "AI",
+    "computer-vision",
+    "machine-learning",
+    "classification",
+  ],
+};
 
 const technical_skills: { category: Text; skills: Text[] }[] = [
   {
@@ -128,5 +197,6 @@ export {
   professional_experience,
   excluded_repos,
   featured_repos,
+  project_tags,
   technical_skills,
 };

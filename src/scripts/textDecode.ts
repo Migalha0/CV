@@ -1,4 +1,5 @@
-import { randomGlyph } from "./glyphs";
+import { decodeFrame, randomGlyphSet, randomJitter } from "./decode";
+import { prefersReducedMotion } from "./env";
 
 // Tweakables -------------------------------------------------------------
 
@@ -8,6 +9,13 @@ const BAND = 6;
 const MS_PER_CHAR = 12;
 const MIN_MS = 300;
 const MAX_MS = 800;
+// How far, in characters, a letter can settle ahead of or behind the front
+const JITTER = 2;
+// Texts start later the further down the screen they are, by up to this
+// much, so a switch rolls down the page instead of firing all at once.
+// Plus up to RANDOM_DELAY_MS of chance, so a line doesn't move in lockstep
+const STAGGER_MS = 250;
+const RANDOM_DELAY_MS = 80;
 
 // ------------------------------------------------------------------------
 
@@ -26,6 +34,8 @@ interface Job {
   to: string;
   start: number;
   duration: number;
+  jitter: number[];
+  glyphs: string[];
   // What we last wrote; anything else means React changed the text meanwhile
   written: string | null;
 }
@@ -60,21 +70,8 @@ export function snapshotText(root: Element): TextSnapshot {
   return snapshot;
 }
 
-// The text at one frame: the new text left of the front, a band of glyphs on
-// it, and the old text still to its right
-function frameText(job: Job, progress: number) {
-  const { from, to } = job;
-  const length = Math.max(from.length, to.length);
-  const front = progress * (length + BAND);
-  let out = "";
-  for (let i = 0; i < length; i++) {
-    if (i < front - BAND) out += to[i] ?? "";
-    else if (i < front)
-      out += to[i] === " " || from[i] === " " ? " " : randomGlyph();
-    else out += from[i] ?? "";
-  }
-  return out;
-}
+const frameText = (job: Job, progress: number) =>
+  decodeFrame(job.to, job.from, progress, BAND, job);
 
 function tick(now: number) {
   for (const job of jobs.values()) {
@@ -84,7 +81,8 @@ function tick(now: number) {
       jobs.delete(node);
       continue;
     }
-    const progress = Math.min(1, (now - job.start) / job.duration);
+    // Not started yet: keeps showing its first frame (the old text)
+    const progress = Math.max(0, Math.min(1, (now - job.start) / job.duration));
     if (progress >= 1) {
       node.nodeValue = job.to;
       jobs.delete(node);
@@ -100,12 +98,18 @@ function tick(now: number) {
 // old wording into its new one. Texts whose element gained or lost text
 // nodes just switch
 export function decodeChanges(root: Element, before: TextSnapshot) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersReducedMotion()) return;
 
-  const start = performance.now();
+  const now = performance.now();
   for (const [parent, nodes] of textNodes(root)) {
     const old = before.get(parent);
     if (!old || old.length !== nodes.length) continue;
+
+    const top = Math.min(
+      1,
+      Math.max(0, parent.getBoundingClientRect().top / window.innerHeight),
+    );
+    const start = now + top * STAGGER_MS + Math.random() * RANDOM_DELAY_MS;
 
     nodes.forEach((node, index) => {
       const to = jobs.get(node)?.to ?? node.nodeValue ?? "";
@@ -115,7 +119,16 @@ export function decodeChanges(root: Element, before: TextSnapshot) {
         MAX_MS,
         Math.max(MIN_MS, Math.max(from.length, to.length) * MS_PER_CHAR),
       );
-      const job: Job = { node, from, to, start, duration, written: null };
+      const job: Job = {
+        node,
+        from,
+        to,
+        start,
+        duration,
+        jitter: randomJitter(Math.max(from.length, to.length), JITTER),
+        glyphs: randomGlyphSet(),
+        written: null,
+      };
       jobs.set(node, job);
       // Paint the first frame now, before the browser shows the new text
       job.written = frameText(job, 0);
